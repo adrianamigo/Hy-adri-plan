@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HY ADRI PLAN</title>
+<style>
+:root {
+  --bg:#101820;
+  --panel:#1b2832;
+  --orange:#ff7138;
+  --white:#f7f8fa;
+  --muted:#aab7c2;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:24px 20px;
+  background:#17232d;
+  border-bottom:2px solid var(--orange);
+}
+header h1 {margin:0;font-size:27px;letter-spacing:2px}
+header p {color:var(--muted);margin-bottom:0}
+nav {
+  display:flex;
+  gap:8px;
+  padding:12px;
+  overflow-x:auto;
+  background:#17232d;
+}
+nav button {
+  background:#293844;
+  color:white;
+  border:0;
+  padding:12px 15px;
+  border-radius:9px;
+  white-space:nowrap;
+  cursor:pointer;
+}
+nav button.active {background:var(--orange)}
+main {max-width:950px;margin:auto;padding:20px}
+section {display:none}
+section.active {display:block}
+h2 {color:var(--orange)}
+.card {
+  background:var(--panel);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:15px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.stat strong {font-size:27px;display:block;margin-top:8px}
+input,select,textarea {
+  width:100%;
+  padding:12px;
+  margin:7px 0 12px;
+  border-radius:8px;
+  border:1px solid #53616c;
+  background:#26343e;
+  color:white;
+}
+label {color:var(--muted);font-size:13px}
+.action {
+  background:var(--orange);
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:12px 18px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.station {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid #34434e;
+}
+.station input {width:20px;margin:0}
+.done {text-decoration:line-through;color:#82919b}
+.big-time {font-size:44px;font-weight:bold;text-align:center;margin:20px}
+small {color:var(--muted)}
+footer {text-align:center;color:var(--muted);padding:30px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HY ADRI PLAN</h1>
+  <p>YOUR HYROX. YOUR PLAN. YOUR PROGRESS.</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('home',this)">Inicio</button>
+  <button onclick="showTab('plan',this)">Mi plan</button>
+  <button onclick="showTab('simulator',this)">HYROX</button>
+  <button onclick="showTab('results',this)">Resultados</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+  <h2>Dashboard</h2>
+  <div class="stats">
+    <div class="card stat">
+      <small>Entrenamientos registrados</small>
+      <strong id="total">0</strong>
+    </div>
+    <div class="card stat">
+      <small>Objetivo HYROX</small>
+      <strong>8 KM</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Bienvenido a tu entrenamiento</h3>
+    <p>Construye tu mejor versión. Entrena, registra y mejora.</p>
+    <button class="action" onclick="showTab('plan',document.querySelectorAll('nav button')[1])">
+      Ver mi planificación
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Las 8 estaciones</h3>
+    <p>SkiErg · Sled Push · Sled Pull · Burpee Broad Jumps · Rowing · Farmers Carry · Sandbag Lunges · Wall Balls</p>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>Mi planificación</h2>
+  <div class="card">
+    <h3>Añadir entrenamiento</h3>
+    <label>Fecha</label>
+    <input type="date" id="date">
+    <label>Tipo de entrenamiento</label>
+    <select id="type">
+      <option>Running</option>
+      <option>Fuerza</option>
+      <option>HYROX</option>
+      <option>Resistencia</option>
+      <option>Recuperación</option>
+    </select>
+    <label>Descripción</label>
+    <textarea id="description" placeholder="Ej. 5 km suaves + movilidad"></textarea>
+    <button class="action" onclick="addWorkout()">Guardar entrenamiento</button>
+  </div>
+  <div id="workouts"></div>
+</section>
+
+<section id="simulator">
+  <h2>HYROX Simulator</h2>
+  <div class="card">
+    <p>Marca las estaciones que vayas completando.</p>
+    <div id="stations"></div>
+    <button class="action" onclick="resetStations()">Reiniciar estaciones</button>
+  </div>
+  <div class="card">
+    <h3>Cronómetro</h3>
+    <div class="big-time" id="clock">00:00:00</div>
+    <button class="action" onclick="startTimer()">START</button>
+    <button class="action" onclick="stopTimer()">STOP</button>
+    <button class="action" onclick="resetTimer()">RESET</button>
+  </div>
+</section>
+
+<section id="results">
+  <h2>Mis resultados</h2>
+  <div class="card">
+    <h3>Registrar marca</h3>
+    <label>Tiempo total (minutos)</label>
+    <input type="number" id="minutes" min="1" placeholder="Ej. 75">
+    <label>Observaciones</label>
+    <textarea id="notes" placeholder="Sensaciones, ritmo, mejoras..."></textarea>
+    <button class="action" onclick="addResult()">Guardar resultado</button>
+  </div>
+  <div id="history"></div>
+</section>
+
+</main>
+
+<footer>HY ADRI PLAN · TRAIN SMART. RACE STRONG.</footer>
+
+<script>
+const stations = [
+ "1. 1000 m SkiErg",
+ "2. 50 m Sled Push",
+ "3. 50 m Sled Pull",
+ "4. 80 m Burpee Broad Jumps",
+ "5. 1000 m Rowing",
+ "6. 200 m Farmers Carry",
+ "7. 100 m Sandbag Lunges",
+ "8. 100 Wall Balls"
+];
+
+let workouts = JSON.parse(localStorage.getItem("workouts") || "[]");
+let results = JSON.parse(localStorage.getItem("results") || "[]");
+let completed = JSON.parse(localStorage.getItem("stations") || "[]");
+
+function save() {
+ localStorage.setItem("workouts",JSON.stringify(workouts));
+ localStorage.setItem("results",JSON.stringify(results));
+ localStorage.setItem("stations",JSON.stringify(completed));
+}
+
+function showTab(id,button) {
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function addWorkout() {
+ const date=document.getElementById("date").value;
+ const type=document.getElementById("type").value;
+ const description=document.getElementById("description").value;
+ if(!date || !description.trim()) return alert("Completa la fecha y descripción.");
+ workouts.push({date,type,description});
+ save();
+ render();
+ document.getElementById("description").value="";
+}
+
+function render() {
+ document.getElementById("total").textContent=workouts.length;
+ document.getElementById("workouts").innerHTML=workouts.map((w,i)=>`
+ <div class="card">
+ <small>${w.date}</small>
+ <h3>${w.type}</h3>
+ <p>${escapeHTML(w.description)}</p>
+ <button class="action" onclick="deleteWorkout(${i})">Eliminar</button>
+ </div>`).join("");
+
+ document.getElementById("history").innerHTML=results.map(r=>`
+ <div class="card">
+ <h3>${r.minutes} minutos</h3>
+ <p>${escapeHTML(r.notes || "Sin observaciones")}</p>
+ <small>${r.date}</small>
+ </div>`).join("");
+}
+
+function deleteWorkout(i) {
+ workouts.splice(i,1);
+ save();
+ render();
+}
+
+function escapeHTML(value) {
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function renderStations() {
+ document.getElementById("stations").innerHTML=stations.map((s,i)=>`
+ <label class="station">
+ <input type="checkbox" ${completed.includes(i)?"checked":""}
+ onchange="toggleStation(${i},this.checked)">
+ <span class="${completed.includes(i)?"done":""}">${s}</span>
+ </label>`).join("");
+}
+
+function toggleStation(i,checked) {
+ completed=checked?[...completed,i]:completed.filter(x=>x!==i);
+ save();
+ renderStations();
+}
+
+function resetStations() {
+ completed=[];
+ save();
+ renderStations();
+}
+
+let seconds=0;
+let interval=null;
+
+function updateClock() {
+ const h=String(Math.floor(seconds/3600)).padStart(2,"0");
+ const m=String(Math.floor(seconds%3600/60)).padStart(2,"0");
+ const s=String(seconds%60).padStart(2,"0");
+ document.getElementById("clock").textContent=`${h}:${m}:${s}`;
+}
+
+function startTimer() {
+ if(interval!==null) return;
+ interval=setInterval(()=>{seconds++;updateClock()},1000);
+}
+
+function stopTimer() {
+ clearInterval(interval);
+ interval=null;
+}
+
+function resetTimer() {
+ stopTimer();
+ seconds=0;
+ updateClock();
+}
+
+function addResult() {
+ const minutes=Number(document.getElementById("minutes").value);
+ const notes=document.getElementById("notes").value;
+ if(!Number.isFinite(minutes)||minutes<=0) return alert("Introduce un tiempo válido.");
+ results.unshift({minutes,notes,date:new Date().toLocaleDateString("es-ES")});
+ save();
+ render();
+ document.getElementById("minutes").value="";
+ document.getElementById("notes").value="";
+}
+
+render();
+renderStations();
+</script>
+</body>
+</html>
